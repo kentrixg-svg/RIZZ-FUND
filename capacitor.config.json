@@ -1,0 +1,7 @@
+{
+  "appId": "com.therizz.fund",
+  "appName": "The Rizz",
+  "webDir": "web",
+  "backgroundColor": "#0d0809",
+  "android": { "allowMixedContent": false }
+}

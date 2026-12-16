@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Live total and public feed: anyone can read, only the server writes.
+    match /stats/{id}  { allow read: if true; allow write: if false; }
+    match /feed/{id}   { allow read: if true; allow write: if false; }
+
+    // Each member sees only their own account. Totals/credit are written by the server.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.total == 0 && request.resource.data.credit == 0;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'anonymous']);
+    }
+
+    // Payment records: owner can read, only the server writes.
+    match /contributions/{id} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+  }
+}
