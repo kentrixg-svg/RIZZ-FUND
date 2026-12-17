@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Rizz Fund</title>
-<meta name="claude:search" content="A fundraising site and member dashboard for opening a cocktail bar and night club. Visitors see a live total filling an animated cocktail glass, pick a contribution tier and pay with M-Pesa; members sign in to see how much they have contributed and the bar credit they can redeem at launch. Dark red and black nightlife poster look with tall condensed type, like a crowdfunding page for a venue.">
+<meta name="claude:search" content="A fundraising site and member dashboard for opening a cocktail bar and night club. Visitors see a live total filling an animated cocktail glass, mix a contribution from cocktail ingredients, watch funding milestones light up, pick a contribution tier and pay with M-Pesa; members sign in to see how much they have contributed and the bar credit they can redeem at launch. Dark red and black nightlife poster look with tall condensed type, like a crowdfunding page for a venue.">
 <meta name="theme-color" content="#0d0809">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-512.png">
@@ -41,7 +41,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 <nav>
   <div class="wrap">
     <a class="logo" href="#top" aria-label="The Rizz home"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 7h30L20 23z" fill="#e3122c"/><path d="M20 23v11M12 35h16" stroke="#f7ede9" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="8" r="5" fill="#c8f03c"/></svg>THE <b>RIZZ</b></a>
-    <div class="links"><a href="#how">How it works</a><a href="#tiers">Tiers</a><a href="#calc">Your credit</a><a href="#faq">FAQ</a></div>
+    <div class="links"><a href="#mix">Mix</a><a href="#how">How it works</a><a href="#tiers">Tiers</a><a href="#calc">Your credit</a><a href="#faq">FAQ</a></div>
     <a class="btn" id="navAcc" href="#account">Sign in</a>
   </div>
 </nav>
@@ -57,6 +57,19 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(200,240,60,0)}100%{box-shadow:0 0 0 0 rgba(200,240,60,0)}}
 .hero h1{font-size:clamp(52px,9vw,112px);text-transform:uppercase}
 .hero h1 span{color:var(--red)}
+.neon{text-shadow:0 0 18px rgba(227,18,44,.65),0 0 48px rgba(227,18,44,.35);animation:flick 6s infinite}
+@keyframes flick{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.55}}
+.lights{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lights i{position:absolute;width:42vmax;height:42vmax;border-radius:50%;filter:blur(70px);opacity:.28;animation:drift 18s ease-in-out infinite alternate}
+.lights i:nth-child(1){background:#e3122c;left:-12vmax;top:-14vmax}
+.lights i:nth-child(2){background:#7a0a3d;right:-14vmax;bottom:-18vmax;animation-delay:-6s}
+.lights i:nth-child(3){background:#c8f03c;width:16vmax;height:16vmax;right:20%;top:10%;opacity:.1;animation-delay:-11s}
+@keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.15)}}
+.hero .wrap{position:relative}
+.glass{cursor:pointer;transition:transform .25s ease-out;transform-style:preserve-3d}
+.glass .hint{display:block;text-align:center;color:var(--mute);font-size:13px;font-weight:600;margin-top:-6px}
+.drop{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--red2);pointer-events:none;z-index:60;animation:fly .9s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 .hero p.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute);max-width:34em;margin:18px 0 26px}
 .tally{background:rgba(26,15,17,.8);border:1px solid var(--line);border-radius:20px;padding:20px 22px;max-width:560px}
 .tally .big{font-family:var(--disp);font-size:clamp(44px,6.5vw,72px);line-height:1}
@@ -72,10 +85,11 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 @media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.glass{max-width:340px;order:-1;margin-bottom:-10px}}
 </style>
 <section class="hero" id="top">
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
     <div>
       <div class="kick"><span class="dot"></span>Live fund · updates as M-Pesa payments land</div>
-      <h1>Pour into<br><span>The Rizz</span></h1>
+      <h1>Pour into<br><span class="neon">The Rizz</span></h1>
       <p class="lead">We're opening The Rizz Cocktail Bar as a full night club. Back it now through M-Pesa, and every shilling you put in comes back as bar credit, plus a bonus, the night we open.</p>
       <div class="tally" aria-live="polite">
         <div class="big" id="hTotal">KES 0</div>
@@ -84,7 +98,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
       </div>
       <div class="cta"><button class="btn" data-give>Contribute with M-Pesa</button><a class="btn ghost" href="#tiers">See what you get</a></div>
     </div>
-    <div class="glass" aria-hidden="true">
+    <div class="glass" id="glass" role="button" tabindex="0" aria-label="Tap the glass to contribute">
       <svg viewBox="0 0 400 470">
         <defs>
           <clipPath id="bowl"><path d="M58 78 C120 74 280 74 342 78 C336 196 268 252 200 256 C132 252 64 196 58 78Z"/></clipPath>
@@ -105,6 +119,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
         <text id="gPct" x="200" y="170" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="58" fill="#fff">0%</text>
         <text x="200" y="198" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="14" fill="#ffd2d9">FUNDED</text>
       </svg>
+      <span class="hint">Tap the glass to top it up</span>
     </div>
   </div>
 </section>
@@ -119,6 +134,65 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 <div class="ticker" aria-label="Recent contributions"><div class="row" id="ticker"></div></div>
 
 <style>
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+#mix{background:linear-gradient(180deg,#120a0c,var(--bg))}
+.mixer{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px;align-items:center}
+.ings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ing{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border-radius:20px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink);cursor:pointer;font-weight:800;transition:transform .15s,border-color .15s}
+.ing:hover{border-color:var(--c)}.ing:active{transform:scale(.94)}
+.ing .blob{width:46px;height:46px;border-radius:50%;background:var(--c);box-shadow:0 0 24px var(--c);display:grid;place-items:center;font-family:var(--disp);color:#0d0809;font-size:26px;line-height:1}
+.ing small{color:var(--mute);font-weight:600}
+.shaker{display:grid;justify-items:center;gap:14px}
+.cup{position:relative;width:200px;height:280px;border:5px solid var(--cream);border-top:0;border-radius:0 0 46px 46px;overflow:hidden;background:rgba(255,255,255,.03)}
+.cup::before{content:"";position:absolute;top:-5px;left:-14px;right:-14px;height:5px;background:var(--cream);border-radius:4px}
+.layers{position:absolute;inset:auto 0 0;display:flex;flex-direction:column-reverse}
+.layers b{display:block;width:100%;opacity:.92;box-shadow:inset 0 2px 0 rgba(255,255,255,.35);animation:pourIn .45s ease-out}
+@keyframes pourIn{from{transform:translateY(-120%);opacity:0}}
+.cup.shake{animation:shake .7s ease-in-out}
+@keyframes shake{20%{transform:rotate(-14deg) translateX(-8px)}40%{transform:rotate(12deg) translateX(8px)}60%{transform:rotate(-10deg)}80%{transform:rotate(8deg)}}
+.mixtotal{font-family:var(--disp);font-size:clamp(40px,5vw,56px);line-height:1}
+.mixsub{color:var(--mute);font-size:15px;text-align:center}
+.mixbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media(max-width:820px){.mixer{grid-template-columns:1fr}.shaker{order:-1}.cup{width:160px;height:210px}}
+</style>
+<section class="sec" id="mix">
+  <div class="wrap">
+    <h2 class="reveal">Mix your contribution</h2>
+    <p class="intro reveal">Tap ingredients to build your drink. Each one adds to your contribution. When it looks right, shake it and pay.</p>
+    <div class="mixer">
+      <div class="ings reveal" id="ings"></div>
+      <div class="shaker reveal">
+        <div class="cup" id="cup"><div class="layers" id="layers"></div></div>
+        <div class="mixtotal" id="mixTotal">KES 0</div>
+        <div class="mixsub" id="mixSub">Add an ingredient to start</div>
+        <div class="mixbtns"><button class="btn" id="mixGo" disabled>Shake it &amp; pay</button><button class="btn ghost" id="mixReset">Empty glass</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.track{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:10px}
+.track::before{content:"";position:absolute;left:0;right:0;top:27px;height:6px;background:#2c1a1d;border-radius:9px}
+.track .fill{position:absolute;left:0;top:27px;height:6px;width:0;background:linear-gradient(90deg,var(--red),var(--lime));border-radius:9px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.ms{position:relative;padding-top:68px}
+.ms .pin{position:absolute;top:12px;left:0;width:36px;height:36px;border-radius:50%;background:#2c1a1d;border:3px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--mute);transition:.4s}
+.ms.on .pin{background:var(--lime);border-color:var(--lime);color:#0d0809;box-shadow:0 0 22px rgba(200,240,60,.6)}
+.ms h3{font-size:26px}.ms p{color:var(--mute);margin:6px 0 0;font-size:15px}
+.ms .at{font-weight:800;color:var(--cream);font-size:14px}
+.ms.on .at{color:var(--lime)}
+@media(max-width:820px){.track{grid-template-columns:1fr;gap:0}.track::before,.track .fill{display:none}.ms{padding:0 0 22px 56px}.ms .pin{top:0}}
+</style>
+<section class="sec" id="goals">
+  <div class="wrap">
+    <h2 class="reveal">What your money builds</h2>
+    <p class="intro reveal">Each milestone lights up the moment the live total crosses it.</p>
+    <div class="track reveal" id="track"><div class="fill" id="trackFill"></div></div>
+  </div>
+</section>
+
+<style>
 .sec{padding-block:clamp(56px,8vw,100px)}
 .sec h2{font-size:clamp(38px,5.5vw,64px);text-transform:uppercase;margin-bottom:14px}
 .sec .intro{color:var(--mute);max-width:40em;margin:0 0 36px;font-size:17px}
@@ -130,9 +204,9 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 </style>
 <section class="sec" id="how">
   <div class="wrap">
-    <h2>How it works</h2>
+    <h2 class="reveal">How it works</h2>
     <p class="intro">No paperwork, no app needed to pay. Your phone number is your account, and M-Pesa does the rest.</p>
-    <div class="steps">
+    <div class="steps reveal">
       <div class="step"><div class="n">1</div><h3>Make your account</h3><p>Sign up with your name, Safaricom number and a 4–6 digit PIN. Your dashboard tracks every shilling you put in.</p></div>
       <div class="step"><div class="n">2</div><h3>Pay with M-Pesa</h3><p>Pick an amount and we send a payment prompt straight to your phone. Enter your M-Pesa PIN and the live total updates for everyone.</p></div>
       <div class="step"><div class="n">3</div><h3>Redeem at launch</h3><p>When The Rizz opens, show your member code at the bar. Your contribution plus your bonus is spent on drinks, shisha and bookings.</p></div>
@@ -145,7 +219,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 #tiers .intro{color:#ffe1e5}
 .tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .tier{background:#0d0809;color:var(--ink);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent;transition:transform .2s,border-color .2s}
-.tier:hover{transform:translateY(-4px);border-color:var(--cream)}
+.tier{transform:perspective(800px) rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .2s,border-color .2s}.tier:hover{border-color:var(--cream)}
 .tier h3{font-size:34px}.tier .from{font-weight:800;color:var(--cream)}
 .tier .bonus{font-family:var(--disp);font-size:46px;color:var(--lime);line-height:1}
 .tier ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px;flex:1}
@@ -154,7 +228,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 </style>
 <section class="sec" id="tiers">
   <div class="wrap">
-    <h2>Back it, get it back, with a bonus</h2>
+    <h2 class="reveal">Back it, get it back, with a bonus</h2>
     <p class="intro">Your tier is set by your running total, so every top-up counts toward the next level. The bonus applies to everything you've contributed.</p>
     <div class="tiers" id="tierList"></div>
   </div>
@@ -175,7 +249,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
   <div class="wrap">
     <h2>What's your credit?</h2>
     <p class="intro">Slide to see what a contribution turns into on opening night.</p>
-    <div class="calc">
+    <div class="calc reveal">
       <div>
         <label for="slider">If I contribute</label>
         <div class="amt" id="cAmt">KES 2,000</div>
@@ -472,7 +546,7 @@ $("hGoal").textContent=fmt(CONFIG.goal);$("sGoal").textContent=fmt(CONFIG.goal);
 $("minFaq").textContent=`${fmt(CONFIG.minAmount)}. You can top up as many times as you like; your tier is based on your running total.`;
 
 function renderStats(s){
-  stats=s;const pct=Math.min(100,(s.total||0)/CONFIG.goal*100),p=(pct<10?pct.toFixed(1):Math.round(pct))+"%";
+  stats=s;renderMilestones(s.total||0);const pct=Math.min(100,(s.total||0)/CONFIG.goal*100),p=(pct<10?pct.toFixed(1):Math.round(pct))+"%";
   countTo($("hTotal"),s.total);$("sTotal").textContent=fmt(s.total);
   $("hPct").textContent=p;$("sPct").textContent=p;$("gPct").textContent=p;
   $("hPeople").textContent=(s.contributors||0).toLocaleString();$("sPeople").textContent=(s.contributors||0).toLocaleString();$("hCount").textContent=(s.count||0).toLocaleString();
@@ -553,7 +627,7 @@ $("payForm").onsubmit=async e=>{
     const r=await api.contribute({amount,phone});curId=r.id;
     $("p2a").textContent=fmt(amount);$("simA").textContent=fmt(amount);$("sim").classList.toggle("hide",!api.preview);$("simPin").value="";step(2);
     watching=api.watch(curId,(st,d)=>{clearTimeout(timer);
-      if(st==="success"){step(3);$("p3t").textContent=`${fmt(d?.amount||amount)} confirmed. Your credit is now ${fmt(user?.credit)}.`}
+      if(st==="success"){step(3);splash(innerWidth/2,innerHeight/2,40,["#c8f03c","#ff3b52","#f3e1cf","#ffb347"]);$("p3t").textContent=`${fmt(d?.amount||amount)} confirmed. Your credit is now ${fmt(user?.credit)}.`}
       else{step(4);$("p4t").textContent=d?.resultDesc||"The payment was cancelled or timed out. Nothing was charged."}});
     timer=setTimeout(()=>{$("p2t").textContent="Still waiting for Safaricom. If you've paid, your dashboard will update on its own."},90000);
   }catch(err){$("pErr").textContent=err.message}
@@ -568,6 +642,50 @@ $("p4Go").onclick=()=>step(1);
 const sv=x=>{const v=50*Math.pow(2000,x/100);return v<1000?Math.round(v/50)*50:v<10000?Math.round(v/250)*250:Math.round(v/1000)*1000};
 function calc(){const a=sv(+$("slider").value),c=creditFor(a);$("cAmt").textContent=fmt(a);$("cCredit").textContent=fmt(c);$("cTier").textContent=tierFor(a)?.name||"Sip";$("cBonus").textContent="+"+fmt(c-a)}
 $("slider").oninput=calc;calc();$("cGo").onclick=()=>openPay(sv(+$("slider").value));
+
+
+/* milestones (edit to match your plan) */
+const MILESTONES=[
+  {at:.25,name:"Sound system",text:"Club-grade speakers and DJ booth"},
+  {at:.5,name:"Lights",text:"Lighting rig and the neon Rizz sign"},
+  {at:.75,name:"VIP lounge",text:"Booths and a private shisha lounge"},
+  {at:1,name:"Opening night",text:"Doors open and your credit goes live"}
+];
+$("track").insertAdjacentHTML("beforeend",MILESTONES.map((m,i)=>`<div class="ms" data-at="${m.at}"><div class="pin">${i+1}</div><div class="at">${fmt(CONFIG.goal*m.at)}</div><h3>${m.name}</h3><p>${m.text}</p></div>`).join(""));
+function renderMilestones(total){const pct=Math.min(1,total/CONFIG.goal);$("trackFill").style.width=pct*100+"%";document.querySelectorAll(".ms").forEach(el=>el.classList.toggle("on",pct>=+el.dataset.at))}
+
+/* mixer */
+const INGS=[
+  {n:"Lime",v:100,c:"#c8f03c"},{n:"Mint",v:250,c:"#3ddc84"},{n:"Ice",v:500,c:"#bfe7ff"},
+  {n:"Syrup",v:1000,c:"#ffb347"},{n:"Rum shot",v:2000,c:"#c0602b"},{n:"Champagne",v:5000,c:"#f3e1cf"}
+];
+let mix=[];
+$("ings").innerHTML=INGS.map((g,i)=>`<button class="ing" data-i="${i}" style="--c:${g.c}"><span class="blob">+</span>${g.n}<small>${fmt(g.v)}</small></button>`).join("");
+function renderMix(){
+  const t=mix.reduce((a,i)=>a+INGS[i].v,0),max=8000;
+  $("layers").innerHTML=mix.map(i=>`<b style="height:${Math.max(10,INGS[i].v/max*260)}px;background:${INGS[i].c}"></b>`).join("");
+  $("mixTotal").textContent=fmt(t);
+  $("mixSub").textContent=t?`Worth ${fmt(creditFor(t))} at the bar · ${tierFor(t)?.name||""} tier`:"Add an ingredient to start";
+  $("mixGo").disabled=t<CONFIG.minAmount;
+}
+$("ings").onclick=e=>{const b=e.target.closest(".ing");if(!b)return;mix.push(+b.dataset.i);if($("layers").scrollHeight>270)mix.shift();renderMix()};
+$("mixReset").onclick=()=>{mix=[];renderMix()};
+$("mixGo").onclick=()=>{const t=mix.reduce((a,i)=>a+INGS[i].v,0);$("cup").classList.remove("shake");void $("cup").offsetWidth;$("cup").classList.add("shake");setTimeout(()=>openPay(t),750)};
+
+/* glass: tilt + tap splash */
+const gl=$("glass");
+gl.addEventListener("pointermove",e=>{const r=gl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;gl.style.transform=`perspective(900px) rotateY(${x*14}deg) rotateX(${-y*10}deg)`});
+gl.addEventListener("pointerleave",()=>gl.style.transform="");
+function splash(x,y,n=18,colors=["#ff3b52","#e3122c","#ffd2d9"]){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let i=0;i<n;i++){const d=document.createElement("i");d.className="drop";const a=Math.random()*Math.PI*2,r=60+Math.random()*140;d.style.left=x+"px";d.style.top=y+"px";d.style.background=colors[i%colors.length];d.style.setProperty("--x",Math.cos(a)*r+"px");d.style.setProperty("--y",Math.sin(a)*r-60+"px");document.body.appendChild(d);setTimeout(()=>d.remove(),950)}}
+const tapGlass=e=>{const r=gl.getBoundingClientRect();splash(e.clientX||r.left+r.width/2,e.clientY||r.top+r.height/3);setTimeout(()=>openPay(0),350)};
+gl.addEventListener("click",tapGlass);gl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tapGlass(e)}});
+
+/* tier cards tilt */
+document.addEventListener("pointermove",e=>{const c=e.target.closest(".tier");document.querySelectorAll(".tier").forEach(t=>{if(t!==c){t.style.removeProperty("--rx");t.style.removeProperty("--ry")}});if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*12+"deg");c.style.setProperty("--rx",(-(e.clientY-r.top)/r.height+.5)*10+"deg")});
+
+/* scroll reveal */
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.15});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
 
 /* boot */
 (async()=>{
